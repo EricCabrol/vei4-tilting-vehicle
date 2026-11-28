@@ -1,0 +1,11 @@
+[project]
+name = "vei4"
+version = "0.1.0"
+description = "Démonstrateur de véhicule étroit inclinable à 4 roues (VEI-4)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
+]
