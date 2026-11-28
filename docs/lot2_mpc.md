@@ -73,5 +73,5 @@ Mêmes correcteurs, sans retouche, appliqués à la FMU Modelica (4 roues, suspe
 
 - **Le critère « au CdG » se laisse exploiter.** Le MPC fait se balancer la caisse pour annuler l'accélération au centre de gravité. La tête, plus haute, ressent alors un reliquat (voir le tableau). La suite naturelle est de pondérer l'accélération à hauteur de tête, ou l'accélération d'inclinaison φ̈, directement dans le coût.
 - Le modèle de prédiction est réglé pour une vitesse fixe. Sur route, il faudra recalculer les matrices selon la vitesse mesurée (MPC linéaire à paramètres variants).
-- Le chemin est supposé connu, comme s'il venait d'une planification ou d'une carte. Sans planification, la consigne vient du conducteur via le SBW, et l'anticipation se réduit à ce que le conducteur exprime : c'est à évaluer.
+- Le chemin est supposé connu, comme s'il venait d'une planification ou d'une carte. Sans planification, la consigne vient du conducteur via le SBW, et l'anticipation se réduit à ce que le conducteur exprime : c'est l'objet du [Lot 2b](lot2b_vehicule_conduit.md).
 - Le temps réel n'est pas garanti en Python. Prochaine étape : génération de code C avec acados, puis mesure sur cible embarquée.
