@@ -51,7 +51,7 @@ class Vehicule:
 
 
 def simulate_m2(U, loi, dt=0.01, t_calage=1.0, a=1.00, b=0.90, verbose=False):
-    """Double changement de voie sur M2, mêmes lois et même scénario que M1.
+    """Double changement de voie sur M2 : loi "DTC", "LQR" ou "MPC", même scénario que M1.
 
     t_calage : la FMU démarre avec ressorts et pneus hors équilibre, on laisse
     la caisse se poser avant que le scénario commence (abscisse décalée de U.t_calage).
@@ -62,6 +62,15 @@ def simulate_m2(U, loi, dt=0.01, t_calage=1.0, a=1.00, b=0.90, verbose=False):
     kp, kd = dtc_gains()
     K = lqr_gain(U)
     part_av = b / (a + b)
+    if loi == "MPC":
+        import time
+        from mpc.controller import MPC, Reglages
+        from mpc.sim import cap_ref, horizon_courbure
+        reg = Reglages()
+        ctrl = MPC(U, reg)
+        tous_les = round(reg.dt / dt)
+        u = np.zeros(2)
+    t_qp = []
 
     v = Vehicule(U)
     s_decal = U * t_calage
@@ -74,8 +83,13 @@ def simulate_m2(U, loi, dt=0.01, t_calage=1.0, a=1.00, b=0.90, verbose=False):
         x = np.array([m["v.vy"], m["v.r"], m["v.phi"], m["v.p"]])
         if loi == "DTC":
             u = np.array([k * u1[0], -kp * (x[2] - k * x1[2]) - kd * x[3]])
-        else:
+        elif loi == "LQR":
             u = k * u1 - K @ (x - k * x1)
+        elif round(t / dt) % tous_les == 0:          # MPC à 50 Hz, bloqueur entre deux résolutions
+            x6 = np.r_[x, m["v.Y"] - y_ref(s), m["v.psi"] - cap_ref(y_ref, s)]
+            t0 = time.perf_counter()
+            u = ctrl(x6, horizon_courbure(kappa, s, U, reg))
+            t_qp.append(time.perf_counter() - t0)
         v.commandes(u[0], u[1] * part_av, u[1] * (1 - part_av))
         for n in MESURES:
             hist[n].append(m[n])
@@ -99,5 +113,5 @@ def simulate_m2(U, loi, dt=0.01, t_calage=1.0, a=1.00, b=0.90, verbose=False):
         delta=h["delta"], delta_ss=h["kappa"] * u1[0], Tt=h["Tt"],
         y=h["v.Y"], y_ref=np.array([y_ref(s) for s in h["s"]]),
         a_ressentie=h["v.a_ress"], LTR=h["v.LTR"], LTR_f=h["v.LTR_f"], LTR_r=h["v.LTR_r"],
-        Fz_min=h["v.Fz_min"], vx=h["v.vx"],
+        Fz_min=h["v.Fz_min"], vx=h["v.vx"], tsolve=np.array(t_qp),
     )
