@@ -1,0 +1,4 @@
+loadModel(Modelica, {"4.0.0"}); getErrorString();
+loadFile("../VEI4.mo"); getErrorString();
+setCommandLineOptions("--fmiFlags=s:cvode"); getErrorString();
+buildModelFMU(VEI4.VehicleFMU, version = "2.0", fmuType = "cs", fileNamePrefix = "VEI4_Vehicle", platforms = {"static"}); getErrorString();

@@ -10,7 +10,7 @@ Démonstrateur indépendant qui illustre la chaîne de développement d'un véhi
 |---|---|---|
 | 0 | Hypothèses et ordres de grandeur : [docs/lot0_hypotheses.md](docs/lot0_hypotheses.md) | ✅ |
 | 1 · M1 | Modèle linéaire, stabilité, DTC contre LQR : [docs/m1_modele_lineaire.md](docs/m1_modele_lineaire.md) | ✅ |
-| 1 · M2 | Modèle multicorps Modelica (2 parallélogrammes, 4 pneus), export FMU | à faire |
+| 1 · M2 | Modèle multicorps Modelica, export FMU, co-simulation, comparaison M1 : [docs/m2_modele_multicorps.md](docs/m2_modele_multicorps.md) | ✅ |
 | 2 | MPC (CasADi) en co-simulation avec la FMU (FMPy) | à faire |
 | 3 | CAO de concept Onshape | à faire |
 | 4 | Rendus Blender pilotés par la simulation | à faire |
@@ -24,6 +24,8 @@ uv run python -m m1.lot0      # ordres de grandeur (tableaux Markdown)
 uv run python -m m1.run_m1    # analyse M1, figures dans figures/
 ```
 
+Pour le M2, il faut OpenModelica 1.27 pour générer la FMU (voir la note M2), puis lancer `uv run python -m m2.run_m2`.
+
 ## Structure
 
 ```
@@ -32,6 +34,10 @@ m1/lot0.py          ordres de grandeur
 m1/model.py         modèle linéaire, virage stabilisé, LTR
 m1/controllers.py   DTC (PD) et LQR
 m1/run_m1.py        pôles, double changement de voie, balayage en vitesse
+m1/sim.py           scénario et simulation M1 (partagés avec M2)
+m2/VEI4.mo          modèle multicorps Modelica (pneu, essieu inclinable, véhicule, enveloppe FMU)
+m2/cosim.py         pilotage de la FMU depuis Python (FMPy)
+m2/run_m2.py        comparaison M1 / M2
 docs/               notes techniques
 figures/            figures et tableaux générés
 ```

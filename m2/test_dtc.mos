@@ -1,0 +1,6 @@
+loadModel(Modelica, {"4.0.0"}); getErrorString();
+loadFile("../VEI4.mo"); getErrorString();
+checkModel(VEI4.Tests.DTC_Sinus); getErrorString();
+simulate(VEI4.Tests.DTC_Sinus, stopTime = 8, numberOfIntervals = 1600, tolerance = 1e-6,
+  outputFormat = "csv", fileNamePrefix = "dtc_sinus",
+  variableFilter = "time|v\\.(phi|p|r|vx|vy|X|Y|psi|LTR|LTR_f|LTR_r|Fz_min|a_ress|delta)|Tt|phi_ref|v\\.av\\.Fz_g|v\\.av\\.Fz_d|v\\.ar\\.Fz_g|v\\.ar\\.Fz_d"); getErrorString();
