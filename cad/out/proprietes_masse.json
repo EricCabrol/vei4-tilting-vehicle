@@ -1,0 +1,66 @@
+{
+  "droit": {
+    "beta_traverses_deg": 0.0,
+    "encombrement_m": {
+      "x": 2.6,
+      "y": 0.874,
+      "z": 1.509
+    },
+    "interference_pneu_coque_cm3": {
+      "pneu_AVG": 0.0,
+      "pneu_AVD": 0.0,
+      "pneu_ARG": 0.0,
+      "pneu_ARD": 0.0
+    }
+  },
+  "incline35": {
+    "beta_traverses_deg": 13.26,
+    "encombrement_m": {
+      "x": 2.6,
+      "y": 1.489,
+      "z": 1.47
+    },
+    "interference_pneu_coque_cm3": {
+      "pneu_AVG": 0.0,
+      "pneu_AVD": 0.0,
+      "pneu_ARG": 0.0,
+      "pneu_ARD": 0.0
+    }
+  },
+  "caisse_inclinable": {
+    "masse_kg": 400.0,
+    "cdg_m": [
+      -0.051,
+      -0.0,
+      0.446
+    ],
+    "Ixx_Iyy_Izz_kgm2": [
+      58.2,
+      150.8,
+      133.9
+    ],
+    "Ixz_kgm2": 8.3
+  },
+  "vehicule_complet": {
+    "masse_kg": 460.0,
+    "cdg_m": [
+      -0.038,
+      -0.0,
+      0.421
+    ],
+    "Ixx_Iyy_Izz_kgm2": [
+      66.2,
+      208.6,
+      194.5
+    ]
+  },
+  "hypotheses_simulation": {
+    "m_caisse": 400,
+    "h_caisse": 0.59,
+    "Ixx": 64,
+    "Iyy": 250,
+    "Izz": 243,
+    "m_totale": 460.0,
+    "h_cdg_global": 0.55
+  }
+}

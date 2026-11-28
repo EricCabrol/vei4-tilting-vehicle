@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 m2/build/
+cad/out/stl_*/
