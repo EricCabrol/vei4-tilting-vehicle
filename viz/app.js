@@ -17,6 +17,7 @@ const COUL = { principal: '#f08c1a', compare: '#5aa9ff', consigne: '#c8ccd2' };
 const LARGEUR = 0.874;                      // encombrement de la CAO, caisse droite [m]
 const DEMI_LONGUEUR = 1.30;
 const R_CONE = 0.15;                        // rayon du cercle de base des cônes [m]
+const I_S = 12;                             // démultiplication volant / roues (mpc/reference.py)
 const CAMERAS = [['poursuite', 'Poursuite'], ['dessus', 'Vue de dessus'], ['cockpit', 'Cockpit'],
   ['bord', 'Bord de piste'], ['face', 'Face'], ['orbite', 'Orbite libre'], ['ensemble', 'Vue d\'ensemble']];
 
@@ -375,6 +376,9 @@ const panneau = $('courbes');
 const DEF_COURBES = [
   { titre: 'Position latérale [m]', y: d => d.Y, consigne: d => d.cheminY.length ? d.cheminY : null },
   { titre: 'Angle volant [°]', y: d => d.dv.map(v => v * DEG) },
+  // Braquage réel des roues avant (pivot du M2), comparé à volant / i_s : ce que ferait une direction
+  // mécanique. L'écart est ce que décide le steer-by-wire (contre-braquage du MPC en début de manœuvre).
+  { titre: 'Braquage des roues avant [°]', y: d => d.braq.map(v => v * DEG), consigne: d => d.dv.map(v => v * DEG / I_S) },
   { titre: 'Vitesse de lacet [°/s]', y: d => d.r.map(v => v * DEG), consigne: d => d.r_ref.map(v => v * DEG) },
   { titre: 'Inclinaison [°]', y: d => d.phi.map(v => v * DEG), refs: [{ y: 35 }, { y: -35 }] },
   { titre: 'Accélération ressentie à la tête [g]', y: d => d.a_tete },
@@ -463,7 +467,7 @@ function majVisibilite() {
 function majLegende() {
   $('legende').innerHTML = `<span><i style="background:${COUL.principal}"></i>${run.loi}</span>`
     + (cmp ? `<span><i style="background:${COUL.compare}"></i>${cmp.loi}</span>` : '')
-    + `<span><i style="background:repeating-linear-gradient(90deg,${COUL.consigne} 0 5px,transparent 5px 8px)"></i>consigne (chemin, r<sub>ref</sub>)</span>`;
+    + `<span><i style="background:repeating-linear-gradient(90deg,${COUL.consigne} 0 5px,transparent 5px 8px)"></i>consigne (chemin, r<sub>ref</sub>, volant / ${I_S})</span>`;
 }
 
 function badge() {
