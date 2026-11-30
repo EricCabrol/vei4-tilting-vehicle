@@ -12,7 +12,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte);
-    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { display: grid; grid-template-rows: auto auto 1fr auto; height: 100vh; overflow: hidden; }
   header, .options, footer { display: flex; align-items: center; gap: 10px; padding: 6px 12px; flex-wrap: wrap;
     background: var(--panneau); border-bottom: 1px solid var(--bord); }
@@ -21,57 +21,56 @@
   .marque { color: var(--accent); font-weight: 700; letter-spacing: .02em; margin-right: 4px; }
   select, button { background: #252a32; color: var(--texte); border: 1px solid var(--bord); border-radius: 5px;
     padding: 4px 8px; font: inherit; }
-  select { max-width: 360px; }
+  select { max-width: 420px; }
   button { cursor: pointer; }
   button:hover { border-color: #4a5260; }
   button.actif { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
   label { display: inline-flex; align-items: center; gap: 6px; color: var(--doux); }
   label select { color: var(--texte); }
   .cameras { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
-  main { display: grid; grid-template-columns: 1fr minmax(330px, 30%); min-height: 0; }
+  main { display: grid; grid-template-columns: 1fr minmax(400px, 32%); min-height: 0; }
   #vue { position: relative; min-height: 0; overflow: hidden; }
   #vue canvas { display: block; width: 100%; height: 100%; }
   aside { background: #16191e; border-left: 1px solid var(--bord); display: flex; flex-direction: column;
     min-height: 0; overflow-y: auto; padding: 6px 8px 8px; }
-  .legende { display: flex; gap: 12px; flex-wrap: wrap; color: var(--doux); font-size: 12px; padding: 2px 4px 6px; }
+  .legende { display: flex; gap: 12px; flex-wrap: wrap; color: var(--doux); font-size: 14px; padding: 2px 4px 6px; }
   .legende i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
-  .courbe { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; }
-  .courbe-titre { text-align: center; font-weight: 600; font-size: 12px; color: #cfd4da; }
+  .courbe { flex: 1 1 0; min-height: 100px; display: flex; flex-direction: column; }
+  .courbe-titre { text-align: center; font-weight: 600; font-size: 14px; color: #cfd4da; }
   .courbe canvas { flex: 1; width: 100%; min-height: 0; cursor: crosshair; }
 
   .surcouche { position: absolute; pointer-events: none; }
-  #badge { top: 12px; left: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 15px;
+  #badge { top: 12px; left: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 18px;
     color: #fff; background: var(--ok); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   #badge.warn { background: var(--warn); } #badge.ko { background: var(--ko); }
-  #info { top: 50px; left: 12px; padding: 5px 10px; border-radius: 6px; background: rgba(28,32,40,.82);
-    color: #d6dbe1; font-size: 12px; max-width: 70%; }
+  #info { top: 56px; left: 12px; padding: 5px 10px; border-radius: 6px; background: rgba(28,32,40,.82);
+    color: #d6dbe1; font-size: 14px; max-width: 75%; }
   #info .cmp { color: var(--bleu); }
   #hud { left: 12px; bottom: 12px; display: flex; gap: 8px; align-items: flex-end; }
   .carte { background: rgba(24,27,33,.86); border-radius: 8px; padding: 8px 10px; color: #e8eaed; }
-  .jauge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 118px; }
-  .jauge svg { width: 100px; height: 100px; overflow: visible; }
-  .jauge .titre { font-size: 10px; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
-  .jauge .valeur { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
-  #valeurs { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; font-size: 13px; }
+  .jauge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 140px; }
+  .jauge svg { width: 116px; height: 116px; overflow: visible; }
+  .jauge .titre { font-size: 12px; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+  .jauge .valeur { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+  #valeurs { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 2px; font-size: 15px; }
   #valeurs span:nth-child(odd) { color: var(--doux); }
   #valeurs span:nth-child(even) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  #charges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; width: 96px; }
-  .barre { height: 44px; position: relative; background: #2a2f38; border-radius: 3px; overflow: hidden; }
+  #charges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; width: 116px; }
+  .barre { height: 54px; position: relative; background: #2a2f38; border-radius: 3px; overflow: hidden; }
   .barre div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ok); }
-  .barre span { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 9px; color: #fff;
+  .barre span { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 11px; color: #fff;
     text-shadow: 0 0 3px #000; z-index: 1; }
-  #credit { right: 10px; bottom: 8px; font-size: 11px; color: #e6e8eb; background: rgba(20,22,27,.6);
-    padding: 3px 8px; border-radius: 5px; }
+  #credit { margin-left: auto; font-size: 13px; color: var(--doux); }
   #chargement { inset: 0; display: grid; place-items: center; background: var(--fond); font-size: 15px;
     color: var(--doux); pointer-events: auto; }
   footer input[type=range] { flex: 1; accent-color: #3b82f6; }
-  #temps { min-width: 170px; text-align: right; font-variant-numeric: tabular-nums; color: #cfd4da; }
-  #lecture { width: 38px; }
+  #temps { min-width: 210px; text-align: right; font-variant-numeric: tabular-nums; color: #cfd4da; }
+  #lecture { width: 44px; }
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; grid-template-rows: 1fr 40%; }
     aside { border-left: 0; border-top: 1px solid var(--bord); }
     .cameras { margin-left: 0; }
-    #hud { transform: scale(.8); transform-origin: left bottom; }
+    #hud { transform: scale(.75); transform-origin: left bottom; }
   }
 </style>
 <script type="importmap">
@@ -94,7 +93,8 @@
   <label><input type="checkbox" id="opt-plan"> point visé (anticipation 0,6 s)</label>
   <label><input type="checkbox" id="opt-trace" checked> trajectoire</label>
   <label><input type="checkbox" id="opt-efforts"> efforts pneus</label>
-  <label><input type="checkbox" id="opt-cones" checked> cônes</label>
+  <label><input type="checkbox" id="opt-cones" checked> cônes (ISO 3888-2)</label>
+  <span id="credit">Véhicule : CAO du Lot 3 (build123d) · dynamique : FMU M2 (Modelica), conducteur simulé</span>
 </div>
 <main>
   <section id="vue">
@@ -144,7 +144,6 @@
       </div>
       <div class="carte" id="valeurs"></div>
     </div>
-    <div id="credit" class="surcouche">Véhicule : CAO du Lot 3 (build123d) · dynamique : FMU M2 (Modelica), conducteur simulé</div>
     <div id="chargement" class="surcouche">Chargement de la CAO et des essais…</div>
   </section>
   <aside id="courbes">

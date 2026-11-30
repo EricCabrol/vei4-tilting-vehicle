@@ -39,9 +39,21 @@ Avec cette construction, les quatre roues touchent le sol par construction. C'es
 
 ## 3. Les cônes
 
-Le chemin du Lot 2b (deux cycloïdes de 3 m à 0,5 g) n'est pas celui de l'ISO 3888. Les cônes sont posés sur ses parties droites, avec les largeurs de couloir de l'ISO 3888-1 (1,1·b + 0,25 m à l'entrée, 1,2·b + 0,25 dans la voie de gauche, 1,3·b + 0,25 à la sortie, b = 0,874 m). Un cône est touché quand il entre dans l'empreinte au sol de la caisse.
+Les couloirs reprennent les largeurs et les longueurs de l'**ISO 3888-2:2011** (évitement d'obstacle, tableau 1), avec W = 0,874 m, la largeur de la CAO :
 
-Le nombre de cônes touchés reprend donc la colonne « écart trajectoire » du Lot 2b. Il mesure surtout le **conducteur simulé**, qui ne s'adapte pas au véhicule, et non la loi de commande. Le MPC volant extrapolé touche le plus de cônes, alors qu'il a la meilleure marge au renversement (voir les limites du Lot 2b).
+| Section | Longueur | Largeur | Ici | Marge par côté |
+|---|---|---|---|---|
+| 1, entrée | 12 m | 1,1·W + 0,25 | 1,21 m | 17 cm |
+| 3, évitement | 11 m | W + 1 | 1,87 m | 50 cm |
+| 5, sortie | 12 m | 1,3·W + 0,25, au moins 3 m | 3,00 m | 1,06 m |
+
+Comme dans la norme, les limites de piste sont tangentes aux cercles de base des cônes (rayon 0,15 m) : les cônes sont posés à l'extérieur. Un cône est touché quand son cercle de base entre dans l'empreinte au sol de la caisse, c'est-à-dire quand la caisse franchit une limite.
+
+Seules ces largeurs et ces longueurs viennent de la norme. Les couloirs sont posés sur les parties droites du chemin du Lot 2b, qui n'est pas celui de l'ISO 3888-2 : ses transitions sont des cycloïdes calées sur 0,5 g, plus longues que les sections 2 et 4 de la norme (13,5 et 12,5 m), et son déport est de 3 m au lieu d'environ 2,5 m. À 30 km/h, le palier ne fait que 10 m, et la section 3 est raccourcie d'autant.
+
+Résultat : 0 cône touché à 50 et 80 km/h, 1 ou 2 à 30 km/h (DTC, LQR, MPC volant extrapolé). Le nombre de cônes reste lié à l'écart de trajectoire du **conducteur simulé**, qui ne s'adapte pas au véhicule, plus qu'à la loi de commande.
+
+Une première version utilisait les largeurs de l'ISO 3888-1 (1,2·W + 0,25 dans la voie de gauche) avec les cônes centrés sur les limites. Il restait 1 à 10 cm entre la caisse et les socles, et toutes les lois touchaient 4 à 12 cônes.
 
 ## 4. Données
 

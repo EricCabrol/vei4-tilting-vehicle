@@ -49,12 +49,12 @@ export class Courbe {
     lo = Math.floor(lo / pas) * pas;
     hi = Math.ceil(hi / pas) * pas;
 
-    const g = 38, d = 8, h = 6, b = 16;
+    const g = 46, d = 10, h = 8, b = 19;
     const X = t => g + (W - g - d) * t / tMax;
     const Y = v => h + (H - h - b) * (1 - (v - lo) / (hi - lo));
     this._x2t = x => Math.min(tMax, Math.max(0, (x - g) / (W - g - d) * tMax));
 
-    c.font = '10px system-ui, sans-serif';
+    c.font = '12px system-ui, sans-serif';
     c.lineWidth = 1;
     c.strokeStyle = coulGrille;
     c.fillStyle = coulAxe;

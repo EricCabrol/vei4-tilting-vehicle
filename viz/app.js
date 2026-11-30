@@ -16,6 +16,7 @@ const GROUPES = {
 const COUL = { principal: '#f08c1a', compare: '#5aa9ff', consigne: '#c8ccd2' };
 const LARGEUR = 0.874;                      // encombrement de la CAO, caisse droite [m]
 const DEMI_LONGUEUR = 1.30;
+const R_CONE = 0.15;                        // rayon du cercle de base des cônes [m]
 const CAMERAS = [['poursuite', 'Poursuite'], ['dessus', 'Vue de dessus'], ['cockpit', 'Cockpit'],
   ['bord', 'Bord de piste'], ['face', 'Face'], ['orbite', 'Orbite libre'], ['ensemble', 'Vue d\'ensemble']];
 
@@ -248,21 +249,27 @@ function geometrieCone() {
   const g = new THREE.Group();
   const orange = new THREE.MeshStandardMaterial({ color: '#ff5a1f', roughness: 0.55 });
   const blanc = new THREE.MeshStandardMaterial({ color: '#f4f4f4', roughness: 0.5 });
-  const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.13, 0.46, 18).rotateX(Math.PI / 2), orange);
+  // Cône de 500 mm (hauteur minimale de l'ISO 3888-2), cercle de base de rayon R_CONE
+  const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.025, R_CONE - 0.02, 0.48, 20).rotateX(Math.PI / 2), orange);
   corps.position.z = 0.26;
-  const bandeau = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.088, 0.09, 18).rotateX(Math.PI / 2), blanc);
+  const bandeau = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.092, 0.09, 20).rotateX(Math.PI / 2), blanc);
   bandeau.position.z = 0.25;
-  const socle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.03), orange);
-  socle.position.z = 0.015;
+  const socle = new THREE.Mesh(new THREE.CylinderGeometry(R_CONE, R_CONE, 0.025, 24).rotateX(Math.PI / 2), orange);
+  socle.position.z = 0.0125;
   for (const m of [corps, bandeau, socle]) { m.castShadow = true; g.add(m); }
   return g;
 }
 const MODELE_CONE = geometrieCone();
 
 /**
- * Couloirs de cônes sur les parties droites du chemin, largeurs inspirées de l'ISO 3888-1
- * (1,1·b + 0,25 m à l'entrée, 1,2·b + 0,25 dans la voie de gauche, 1,3·b + 0,25 à la sortie).
- * Le chemin du Lot 2b (cycloïdes de 3 m à 0,5 g) n'est pas celui de la norme : ordre de grandeur seulement.
+ * Couloirs de l'ISO 3888-2:2011 (évitement d'obstacle, tableau 1), W = largeur du véhicule :
+ *   section 1 (entrée)    12 m, b = 1,1·W + 0,25
+ *   section 3 (évitement) 11 m, b = W + 1
+ *   section 5 (sortie)    12 m, b = 1,3·W + 0,25, au moins 3 m
+ * Les limites de piste sont tangentes aux cercles de base des cônes : les cônes sont dehors.
+ * Seules les largeurs et les longueurs viennent de la norme. Les couloirs sont posés sur les parties
+ * droites du chemin du Lot 2b (cycloïdes de 3 m à 0,5 g, plus longues que les sections 2 et 4 de
+ * 13,5 et 12,5 m, et déport de 3 m au lieu d'environ 2,5 m).
  */
 function placerCones(run) {
   const { X, Y } = run.chemin;
@@ -276,21 +283,26 @@ function placerCones(run) {
   const out = [];
   zones.forEach((z, k) => {
     const entree = k === 0, sortie = k === zones.length - 1;
-    const larg = (entree ? 1.1 : sortie ? 1.3 : 1.2) * LARGEUR + 0.25;
-    const x0 = entree ? Math.max(z.x0, z.x1 - 15) : z.x0;
-    const x1 = sortie ? z.x0 + 25 : z.x1;
-    const n = Math.max(2, Math.round((x1 - x0) / 4) + 1);
+    const larg = entree ? 1.1 * LARGEUR + 0.25 : sortie ? Math.max(1.3 * LARGEUR + 0.25, 3.0) : LARGEUR + 1;
+    let x0, x1;
+    if (entree) [x0, x1] = [Math.max(z.x0, z.x1 - 12), z.x1];
+    else if (sortie) [x0, x1] = [z.x0, z.x0 + 12];
+    else {                                    // 11 m au milieu du palier (plus court à 30 km/h)
+      const m = (z.x0 + z.x1) / 2, l = Math.min(11, z.x1 - z.x0);
+      [x0, x1] = [m - l / 2, m + l / 2];
+    }
+    const n = Math.max(2, Math.round((x1 - x0) / 3) + 1);
     for (let j = 0; j < n; j++) {
       const x = x0 + (x1 - x0) * j / (n - 1);
-      for (const s of [1, -1]) out.push({ x, y: z.y + s * larg / 2 });
+      for (const s of [1, -1]) out.push({ x, y: z.y + s * (larg / 2 + R_CONE) });
     }
   });
   return out;
 }
 
-/** Premier contact de chaque cône avec l'empreinte au sol de la caisse (rectangle 2,6 × 0,87 m). */
+/** Premier contact de chaque cône (cercle de base) avec l'empreinte au sol de la caisse (2,6 × 0,87 m). */
 function contactsCones(run, liste) {
-  const d = run.d, r = 0.10;
+  const d = run.d, r = R_CONE;
   for (const c of liste) {
     c.tTouche = null;
     for (let i = 0; i < run.n; i++) {
