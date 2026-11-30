@@ -188,7 +188,11 @@ package VEI4 "M2 : véhicule étroit inclinable à 4 roues, modèle multicorps"
     Modelica.Blocks.Continuous.FirstOrder actAR(T = T_act, initType = Modelica.Blocks.Types.Init.InitialState, y_start = 0) "Actionneur d'inclinaison arrière";
     Modelica.Blocks.Sources.Constant zero(k = 0);
     Modelica.Blocks.Continuous.PI regVitesse(k = 800, T = 2.0, initType = Modelica.Blocks.Types.Init.InitialState, x_start = 0);
-    Real angles[3] "Lacet, tangage, roulis (séquence 3-2-1)";
+    Real angles[3] "Lacet, tangage, roulis (séquence 3-2-1, lacet continu)";
+    Real psi_guide(start = 0, fixed = true) "Cap intégré (dérive lente), sert à dérouler le cap";
+    Real psi_brut "Cap dans ]-pi, pi]";
+    Real e_x_caisse[3];
+    Real e_z_caisse[3];
     Real w_monde[3];
     Real F_pneus[3] "Somme des efforts sol -> roues (monde)";
     final parameter SI.Mass m_totale = m_caisse + 2*(2*m_traverse + 2*m_montant + 2*m_roue);
@@ -208,7 +212,17 @@ package VEI4 "M2 : véhicule étroit inclinable à 4 roues, modèle multicorps"
     connect(regVitesse.y, ar.Fx_roue);
     regVitesse.u = U0 - vx;
     // Mesures
-    angles = MB.Frames.axesRotationsAngles(caisse.frame_a.R, {3, 2, 1});
+    // Angles 3-2-1 calculés depuis les axes de la caisse (solution |tangage| < 90°).
+    // axesRotationsAngles(R, {3, 2, 1}) choisit la solution dont le lacet est le plus proche de 0 :
+    // au-delà de 90° de cap, elle basculait sur (psi - pi, pi - theta, roulis - pi) et phi sautait
+    // de 180°. Le cap est ensuite déroulé grâce au cap intégré psi_guide, pour rester continu.
+    e_x_caisse = MB.Frames.resolve1(caisse.frame_a.R, {1, 0, 0});
+    e_z_caisse = MB.Frames.resolve1(caisse.frame_a.R, {0, 0, 1});
+    psi_brut = atan2(e_x_caisse[2], e_x_caisse[1]);
+    der(psi_guide) = r;
+    angles[1] = psi_brut + 2*Modelica.Constants.pi*noEvent(floor((psi_guide - psi_brut)/(2*Modelica.Constants.pi) + 0.5));
+    angles[2] = asin(-e_x_caisse[3]);
+    angles[3] = atan2(e_y_caisse[3], e_z_caisse[3]);
     psi = angles[1];
     phi = -angles[3];
     w_monde = MB.Frames.resolve1(caisse.frame_a.R, caisse.w_a);

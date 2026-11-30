@@ -30,12 +30,13 @@ C'est la chaîne utilisée chez les constructeurs : le véhicule est décrit en 
 | Actionneurs | Un par essieu, premier ordre de 5 ms, couple réparti au prorata de la charge d'essieu |
 | Mesures | vy, r, φ, p, cap, position, Fz des 4 roues, LTR par essieu, accélération latérale ressentie |
 
-## 3. Quatre difficultés rencontrées, quatre décisions
+## 3. Cinq difficultés rencontrées, cinq décisions
 
 1. **Le double parallélogramme est hyperstatique.** Une fois le montant gauche fermé, la fermeture du montant droit répète une contrainte. La réduction d'index échoue (« negative system rank »). → Le modèle passe en **structure arborescente**. La traverse inférieure n'a qu'un rôle cinématique (garder les montants parallèles à la caisse) : elle est remplacée par un couplage d'angle idéal de rapport −1. C'est cinématiquement équivalent, sans perte, et sa masse est reportée sur la traverse supérieure.
 2. **Les sorties déclarées au niveau supérieur font échouer l'export FMI** : la sélection d'états d'OpenModelica 1.27 casse, alors que la simulation native fonctionne. → Une enveloppe `VehicleFMU` n'expose que les 3 entrées. Les mesures sont lues comme variables internes `v.*`.
 3. **Avec un jeu d'états dynamique, l'initialisation de l'orientation est perdue.** La FMU démarrait caisse à l'envers (φ = π, roues enfoncées de 0,5 m). → `enforceStates = true` sur la caisse : ses angles de Cardan sont toujours des états.
 4. **`fmi2FreeInstance` fait planter le processus** sous Windows. → On appelle seulement `fmi2Terminate`.
+5. **Les mesures φ et ψ sautaient de 180° au-delà de 90° de cap** (corrigé le 30/11/2026). `axesRotationsAngles(R, {3, 2, 1})` renvoie la solution dont le lacet est le plus proche de 0 : passé 90°, elle bascule sur (ψ − π, π − θ, roulis − π). Le correcteur recevait alors une erreur d'inclinaison de 180° et renversait le véhicule. Les doubles changements de voie ne dépassent pas 90° de cap, d'où un défaut resté invisible. → Les angles sont calculés depuis les axes de la caisse (solution à tangage < 90°), et le cap est déroulé grâce à un cap intégré `psi_guide` : il est continu au-delà de ±180°. Vérifié sur un tour et demi à 0,49 g (602° de cap, φ constant à 28,2°). Sur les 9 doubles changements de voie, les écarts avec l'ancienne FMU sont du bruit numérique (φ ≤ 5·10⁻⁶ rad, LTR ≤ 2·10⁻⁴).
 
 Le bilan multicorps **confirme la relation clé du M1** : en régime quasi statique, LTR mesuré = 2·Tt / (m·g·voie) à 0,001 près.
 
