@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEI-4 · essais animés</title>
+<style>
+  :root {
+    --fond: #121418; --panneau: #1b1e24; --bord: #2c313a; --texte: #e6e8eb; --doux: #9aa3ae;
+    --accent: #f08c1a; --bleu: #5aa9ff; --axe: #8a93a0; --grille: #2a2f38; --curseur: #f0b35a;
+    --ok: #1f9d55; --warn: #c98a0b; --ko: #d13b3b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte);
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-rows: auto auto 1fr auto; height: 100vh; overflow: hidden; }
+  header, .options, footer { display: flex; align-items: center; gap: 10px; padding: 6px 12px; flex-wrap: wrap;
+    background: var(--panneau); border-bottom: 1px solid var(--bord); }
+  .options { padding-top: 4px; padding-bottom: 6px; gap: 16px; }
+  footer { border-top: 1px solid var(--bord); border-bottom: 0; flex-wrap: nowrap; }
+  .marque { color: var(--accent); font-weight: 700; letter-spacing: .02em; margin-right: 4px; }
+  select, button { background: #252a32; color: var(--texte); border: 1px solid var(--bord); border-radius: 5px;
+    padding: 4px 8px; font: inherit; }
+  select { max-width: 360px; }
+  button { cursor: pointer; }
+  button:hover { border-color: #4a5260; }
+  button.actif { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: var(--doux); }
+  label select { color: var(--texte); }
+  .cameras { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  main { display: grid; grid-template-columns: 1fr minmax(330px, 30%); min-height: 0; }
+  #vue { position: relative; min-height: 0; overflow: hidden; }
+  #vue canvas { display: block; width: 100%; height: 100%; }
+  aside { background: #16191e; border-left: 1px solid var(--bord); display: flex; flex-direction: column;
+    min-height: 0; overflow-y: auto; padding: 6px 8px 8px; }
+  .legende { display: flex; gap: 12px; flex-wrap: wrap; color: var(--doux); font-size: 12px; padding: 2px 4px 6px; }
+  .legende i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .courbe { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; }
+  .courbe-titre { text-align: center; font-weight: 600; font-size: 12px; color: #cfd4da; }
+  .courbe canvas { flex: 1; width: 100%; min-height: 0; cursor: crosshair; }
+
+  .surcouche { position: absolute; pointer-events: none; }
+  #badge { top: 12px; left: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 15px;
+    color: #fff; background: var(--ok); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #badge.warn { background: var(--warn); } #badge.ko { background: var(--ko); }
+  #info { top: 50px; left: 12px; padding: 5px 10px; border-radius: 6px; background: rgba(28,32,40,.82);
+    color: #d6dbe1; font-size: 12px; max-width: 70%; }
+  #info .cmp { color: var(--bleu); }
+  #hud { left: 12px; bottom: 12px; display: flex; gap: 8px; align-items: flex-end; }
+  .carte { background: rgba(24,27,33,.86); border-radius: 8px; padding: 8px 10px; color: #e8eaed; }
+  .jauge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 118px; }
+  .jauge svg { width: 100px; height: 100px; overflow: visible; }
+  .jauge .titre { font-size: 10px; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+  .jauge .valeur { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #valeurs { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; font-size: 13px; }
+  #valeurs span:nth-child(odd) { color: var(--doux); }
+  #valeurs span:nth-child(even) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #charges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; width: 96px; }
+  .barre { height: 44px; position: relative; background: #2a2f38; border-radius: 3px; overflow: hidden; }
+  .barre div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ok); }
+  .barre span { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 9px; color: #fff;
+    text-shadow: 0 0 3px #000; z-index: 1; }
+  #credit { right: 10px; bottom: 8px; font-size: 11px; color: #e6e8eb; background: rgba(20,22,27,.6);
+    padding: 3px 8px; border-radius: 5px; }
+  #chargement { inset: 0; display: grid; place-items: center; background: var(--fond); font-size: 15px;
+    color: var(--doux); pointer-events: auto; }
+  footer input[type=range] { flex: 1; accent-color: #3b82f6; }
+  #temps { min-width: 170px; text-align: right; font-variant-numeric: tabular-nums; color: #cfd4da; }
+  #lecture { width: 38px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 1fr 40%; }
+    aside { border-left: 0; border-top: 1px solid var(--bord); }
+    .cameras { margin-left: 0; }
+    #hud { transform: scale(.8); transform-origin: left bottom; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <span class="marque">VEI-4 · Lot 2b</span>
+  <label>Essai <select id="essai"></select></label>
+  <label>Comparer avec <select id="compare"></select></label>
+  <label>Synchro <select id="synchro"><option value="t">temps</option><option value="X">abscisse X</option></select></label>
+  <div class="cameras" id="cameras"></div>
+</header>
+<div class="options">
+  <label><input type="checkbox" id="opt-chemin" checked> chemin du conducteur</label>
+  <label><input type="checkbox" id="opt-plan"> point visé (anticipation 0,6 s)</label>
+  <label><input type="checkbox" id="opt-trace" checked> trajectoire</label>
+  <label><input type="checkbox" id="opt-efforts"> efforts pneus</label>
+  <label><input type="checkbox" id="opt-cones" checked> cônes</label>
+</div>
+<main>
+  <section id="vue">
+    <div id="badge" class="surcouche"></div>
+    <div id="info" class="surcouche"></div>
+    <div id="hud" class="surcouche">
+      <div class="carte jauge">
+        <span class="titre">Volant</span>
+        <svg viewBox="-50 -50 100 100">
+          <g id="volant">
+            <circle r="40" fill="none" stroke="#2b2f36" stroke-width="9"/>
+            <circle r="40" fill="none" stroke="#3a3f47" stroke-width="2"/>
+            <path d="M-38,4 L-12,8 M38,4 L12,8 M0,14 L0,38" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/>
+            <circle r="12" fill="#2b2f36"/>
+            <rect x="-3" y="-46" width="6" height="10" rx="2" fill="#f5c518"/>
+          </g>
+        </svg>
+        <span class="valeur" id="v-volant">0°</span>
+      </div>
+      <div class="carte jauge">
+        <span class="titre">Inclinaison (vue arrière)</span>
+        <svg viewBox="-50 -50 100 100">
+          <path d="M0,40 L-26.4,2.2 M0,40 L26.4,2.2" stroke="#d13b3b" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="-46" y1="40" x2="46" y2="40" stroke="#555c66" stroke-width="2"/>
+          <g id="incli">
+            <rect x="-16" y="-34" width="32" height="68" rx="13" fill="#1d6f8c" transform="translate(0,4)"/>
+            <rect x="-11" y="-26" width="22" height="20" rx="6" fill="#9ccbe0" opacity=".55"/>
+          </g>
+          <g id="roues-arr">
+            <rect x="-30" y="24" width="9" height="17" rx="3" fill="#111" stroke="#666"/>
+            <rect x="21" y="24" width="9" height="17" rx="3" fill="#111" stroke="#666"/>
+          </g>
+          <text x="-30" y="-2" fill="#d13b3b" font-size="8" text-anchor="middle">35°</text>
+        </svg>
+        <span class="valeur" id="v-incli">0°</span>
+      </div>
+      <div class="carte">
+        <div class="jauge" style="width:auto">
+          <span class="titre">Charges de roue</span>
+          <div id="charges">
+            <div class="barre"><span>AVG</span><div id="fz-AVG"></div></div>
+            <div class="barre"><span>AVD</span><div id="fz-AVD"></div></div>
+            <div class="barre"><span>ARG</span><div id="fz-ARG"></div></div>
+            <div class="barre"><span>ARD</span><div id="fz-ARD"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="carte" id="valeurs"></div>
+    </div>
+    <div id="credit" class="surcouche">Véhicule : CAO du Lot 3 (build123d) · dynamique : FMU M2 (Modelica), conducteur simulé</div>
+    <div id="chargement" class="surcouche">Chargement de la CAO et des essais…</div>
+  </section>
+  <aside id="courbes">
+    <div class="legende" id="legende"></div>
+  </aside>
+</main>
+<footer>
+  <button id="lecture" title="Lecture / pause (espace)">▶</button>
+  <select id="vitesse">
+    <option value="0.1">0,1×</option><option value="0.25" selected>0,25×</option>
+    <option value="0.5">0,5×</option><option value="1">1×</option>
+  </select>
+  <input type="range" id="curseur" min="0" max="1000" value="0" step="1">
+  <span id="temps">t = 0,00 s</span>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ Démonstrateur indépendant qui illustre la chaîne de développement d'un véhi
 | 2 | MPC (CasADi + OSQP) en co-simulation avec la FMU : [docs/lot2_mpc.md](docs/lot2_mpc.md) | ✅ |
 | 2b | Véhicule conduit : modèle de référence volant → lacet, MPC sur intention, conducteur simulé, essais ISO 7401 et sinus avec palier : [docs/lot2b_vehicule_conduit.md](docs/lot2b_vehicule_conduit.md) | ✅ |
 | 3 | CAO de concept build123d, export STEP pour Onshape, rendus Blender : [docs/lot3_cao.md](docs/lot3_cao.md) | ✅ |
+| 3b | Animation 3D (Three.js) des essais du Lot 2b : FMU M2 + CAO du Lot 3 : [docs/viz_animation_3d.md](docs/viz_animation_3d.md) | ✅ |
 | 4 | Rendus Blender pilotés par la simulation | à faire |
 | 5 | Code MPC embarqué (acados), boucle temps réel | à faire |
 
@@ -28,6 +29,8 @@ uv run python -m m1.run_m1    # analyse M1, figures dans figures/
 CAO : `uv run python -m cad.vei4_cad` (STEP et masses dans `cad/out/`), puis les rendus avec Blender (voir la note Lot 3).
 
 Pour le M2, il faut OpenModelica 1.27 pour générer la FMU (voir la note M2), puis lancer `uv run python -m m2.run_m2` (M1 contre M2) ou `uv run python -m mpc.run_mpc` (DTC / LQR / MPC, environ 4 min), ou `uv run python -m mpc.run_lot2b` (véhicule conduit, environ 10 min).
+
+Animation 3D : `uv run python -m viz.export_runs` (20 essais sur la FMU M2, environ 6 min), puis `uv run python -m http.server 8765` à la racine et ouvrir http://127.0.0.1:8765/viz/ (il faut les STL de `cad/out/stl_droit/`).
 
 ## Structure
 
@@ -50,6 +53,8 @@ mpc/conduite.py     conducteur simulé, essais normalisés, boucle M1 / M2
 mpc/run_lot2b.py    véhicule conduit : DTC / LQR / MPC sur la FMU M2
 cad/vei4_cad.py     CAO paramétrique (build123d), cinématique d'inclinaison, STEP, masses
 cad/rendu_blender.py  rendus Cycles des STL (Blender sans interface)
+viz/export_runs.py  essais du Lot 2b sur la FMU M2 -> viz/data/runs.json
+viz/index.html      animation Three.js (app.js : scène, caméras ; vehicule.js : CAO et cinématique ; courbes.js)
 docs/               notes techniques
 figures/            figures et tableaux générés
 ```

@@ -116,15 +116,24 @@ class PlanteM2:
     """FMU M2. Le couple d'inclinaison est réparti au prorata de la charge des essieux."""
     NOMS = dict(vy="v.vy", r="v.r", phi="v.phi", p="v.p", psi="v.psi", X="v.X", Y="v.Y",
                 LTR_f="v.LTR_f", LTR_r="v.LTR_r", Fz_min="v.Fz_min", a_ress="v.a_ress")
+    # Pour l'animation 3D (viz/) : pose complète de la caisse, angle des traverses, braquage réel,
+    # efforts par roue (AVG, AVD, ARG, ARD)
+    VIZ = dict(z="v.caisse.r_0[3]", theta="v.angles[2]", q_f="v.av.q_incl", q_r="v.ar.q_incl",
+               braq="v.av.coinG.pivot.phi",
+               **{f"Fz_{c}": f"v.{e}.coin{s}.pneu.Fz" for c, e, s in
+                  (("AVG", "av", "G"), ("AVD", "av", "D"), ("ARG", "ar", "G"), ("ARD", "ar", "D"))},
+               **{f"Fy_{c}": f"v.{e}.coin{s}.pneu.Fy" for c, e, s in
+                  (("AVG", "av", "G"), ("AVD", "av", "D"), ("ARG", "ar", "G"), ("ARD", "ar", "D"))})
 
-    def __init__(self, U, dt):
+    def __init__(self, U, dt, viz=False):
         from m2.cosim import Vehicule
-        self.v = Vehicule(U)
+        self.noms = {**self.NOMS, **(self.VIZ if viz else {})}
+        self.v = Vehicule(U, extra=list(self.VIZ.values()) if viz else ())
         self.part_av = P.b / P.L
 
     def mesures(self):
         m = self.v.mesures()
-        return {k: m[n] for k, n in self.NOMS.items()}
+        return {k: m[n] for k, n in self.noms.items()}
 
     def commandes(self, delta, Tt):
         self.v.commandes(delta, Tt * self.part_av, Tt * (1 - self.part_av))
@@ -137,7 +146,8 @@ class PlanteM2:
 
 
 # ---------------------------------------------------------------- simulation
-def simuler(U, loi, volant, t_fin, plante="M1", t_ext=0.0, ref=None, reg=None, dt=0.01, t_calage=None):
+def simuler(U, loi, volant, t_fin, plante="M1", t_ext=0.0, ref=None, reg=None, dt=0.01, t_calage=None,
+            viz=False):
     """Simule le véhicule conduit.
 
     loi     : "DTC", "LQR" ou "MPC" (sur intention)
@@ -145,6 +155,7 @@ def simuler(U, loi, volant, t_fin, plante="M1", t_ext=0.0, ref=None, reg=None, d
     t_ext   : MPC, durée d'extrapolation du volant sur l'horizon (0 = volant figé)
     ref     : ModeleReference (défaut : réglage nominal)
     t_calage: M2 seulement, temps de pose de la caisse avant le scénario (volant à zéro)
+    viz     : M2 seulement, enregistre aussi les mesures de PlanteM2.VIZ (animation 3D)
     """
     ref = ref or ModeleReference(U)
     reg = reg or ReglagesIntention()
@@ -157,10 +168,12 @@ def simuler(U, loi, volant, t_fin, plante="M1", t_ext=0.0, ref=None, reg=None, d
     if loi == "MPC":
         ctrl = MPCIntention(U, reg)
         tous_les = round(reg.dt / dt)
-    v = (PlanteM2 if plante == "M2" else PlanteM1)(U, dt)
+    v = PlanteM2(U, dt, viz) if plante == "M2" else PlanteM1(U, dt)
 
     noms = ["t", "dv", "r_ref", "kappa", "delta", "Tt", "vy", "r", "phi", "p", "psi", "X", "Y",
             "LTR_f", "LTR_r", "Fz_min", "a_ress"]
+    if plante == "M2" and viz:
+        noms += list(PlanteM2.VIZ)
     h = {n: [] for n in noms}
     t_qp, u, dv_prec, X0 = [], np.zeros(2), 0.0, None
     i = 0

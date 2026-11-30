@@ -21,7 +21,8 @@ MESURES = ["v.vx", "v.vy", "v.r", "v.phi", "v.p", "v.psi", "v.X", "v.Y",
 class Vehicule:
     """Petite façade sur FMU2Slave : set(entrées), get(mesures), pas de temps."""
 
-    def __init__(self, U0, fmu=FMU):
+    def __init__(self, U0, fmu=FMU, extra=()):
+        """extra : variables FMU lues en plus des MESURES (pose complète, efforts par roue...)."""
         md = read_model_description(str(fmu))
         self.vr = {v.name: v.valueReference for v in md.modelVariables}
         self._dir = extract(str(fmu))
@@ -32,11 +33,12 @@ class Vehicule:
         self.fmu.enterInitializationMode()
         self.fmu.setReal([self.vr["v.U0"]], [U0])
         self.fmu.exitInitializationMode()
-        self._vr_mes = [self.vr[n] for n in MESURES]
+        self._noms = MESURES + list(extra)
+        self._vr_mes = [self.vr[n] for n in self._noms]
         self._vr_in = [self.vr[n] for n in ("delta", "Tt_f", "Tt_r")]
 
     def mesures(self):
-        return dict(zip(MESURES, self.fmu.getReal(self._vr_mes)))
+        return dict(zip(self._noms, self.fmu.getReal(self._vr_mes)))
 
     def commandes(self, delta, Tt_f, Tt_r):
         self.fmu.setReal(self._vr_in, [delta, Tt_f, Tt_r])
