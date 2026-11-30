@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 m2/build/
 cad/out/stl_*/
+# STL de la caisse droite : versionnés pour l'animation 3D (GitHub Pages)
+!cad/out/stl_droit/

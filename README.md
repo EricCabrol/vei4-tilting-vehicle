@@ -30,7 +30,7 @@ CAO : `uv run python -m cad.vei4_cad` (STEP et masses dans `cad/out/`), puis les
 
 Pour le M2, il faut OpenModelica 1.27 pour générer la FMU (voir la note M2), puis lancer `uv run python -m m2.run_m2` (M1 contre M2) ou `uv run python -m mpc.run_mpc` (DTC / LQR / MPC, environ 4 min), ou `uv run python -m mpc.run_lot2b` (véhicule conduit, environ 10 min).
 
-Animation 3D : `uv run python -m viz.export_runs` (20 essais sur la FMU M2, environ 6 min), puis `uv run python -m http.server 8765` à la racine et ouvrir http://127.0.0.1:8765/viz/ (il faut les STL de `cad/out/stl_droit/`).
+Animation 3D, en ligne : **https://ericcabrol.github.io/vei4-tilting-vehicle/** (publiée par `.github/workflows/pages.yml` à chaque push qui touche `viz/`). En local : `uv run python -m viz.export_runs` (20 essais sur la FMU M2, environ 6 min), puis `uv run python -m http.server 8765` à la racine et ouvrir http://127.0.0.1:8765/viz/ (il faut les STL de `cad/out/stl_droit/`).
 
 ## Structure
 

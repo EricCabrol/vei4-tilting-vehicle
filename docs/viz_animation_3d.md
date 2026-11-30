@@ -6,6 +6,8 @@
 
 Une page web qui rejoue les essais du Lot 2b : le véhicule de la CAO (Lot 3) est animé par les sorties de la FMU M2, avec les courbes synchronisées à côté.
 
+En ligne : https://ericcabrol.github.io/vei4-tilting-vehicle/. Le workflow `.github/workflows/pages.yml` publie `viz/` et les STL de `cad/out/stl_droit/`, désormais versionnés, à chaque push qui les modifie.
+
 - **Essais** : double changement de voie avec conducteur simulé (30, 50, 80 km/h), sinus avec palier et échelon de volant (80 km/h), pour les quatre lois (DTC, LQR, MPC volant figé, MPC volant extrapolé). Soit 20 essais.
 - **Comparaison** : un second essai du même scénario s'affiche en fantôme bleu, synchronisé par le temps ou par l'abscisse X (à X égal, on voit directement l'écart latéral entre les deux lois).
 - **Caméras** : poursuite, dessus, cockpit (la caméra est liée à la caisse et s'incline avec elle), bord de piste, face, orbite libre, vue d'ensemble. Les touches 1 à 7 les sélectionnent, la barre d'espace lance ou arrête la lecture, les flèches avancent image par image.

@@ -1,0 +1,39 @@
+# Publie l'animation 3D (viz/) sur GitHub Pages, avec les STL qu'elle charge (../cad/out/stl_droit/).
+# La racine du site redirige vers viz/.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['viz/**', 'cad/out/stl_droit/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}viz/
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assembler le site
+        run: |
+          mkdir -p _site/viz _site/cad/out
+          cp -r viz/index.html viz/*.js viz/data _site/viz/
+          cp -r cad/out/stl_droit _site/cad/out/
+          echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=viz/"><a href="viz/">VEI-4 · essais animés</a>' > _site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v5
