@@ -18,6 +18,8 @@ const LARGEUR = 0.874;                      // encombrement de la CAO, caisse dr
 const DEMI_LONGUEUR = 1.30;
 const R_CONE = 0.15;                        // rayon du cercle de base des cônes [m]
 const I_S = 12;                             // démultiplication volant / roues (mpc/reference.py)
+const TT_MAX = 0.8 * 460 * 9.81 * 0.70 / 2; // saturation du couple d'inclinaison = LTR 0,8 (mpc/conduite.py)
+const PART_AV = 0.9 / 1.9;                  // part du couple sur l'essieu avant, b / L (mpc/conduite.py)
 const CAMERAS = [['poursuite', 'Poursuite'], ['dessus', 'Vue de dessus'], ['cockpit', 'Cockpit'],
   ['bord', 'Bord de piste'], ['face', 'Face'], ['orbite', 'Orbite libre'], ['ensemble', 'Vue d\'ensemble']];
 
@@ -48,7 +50,7 @@ function preparer(run) {
     run = { ...run, canaux: c, coupe: c.t[k90] };
   }
   const n = c.t.length;
-  const d = { ...c, s: [], ltr: [], fzmin: [], tau: [], phic: [], vit: [], cheminY: [] };
+  const d = { ...c, s: [], ltr: [], fzmin: [], tau: [], phic: [], vit: [], puiss: [], cheminY: [] };
   let s = 0;
   for (let i = 0; i < n; i++) {
     if (i > 0) s += Math.hypot(c.X[i] - c.X[i - 1], c.Y[i] - c.Y[i - 1]);
@@ -70,6 +72,10 @@ function preparer(run) {
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
     d.vit.push((d.s[b] - d.s[a]) / ((b - a) * dt));
+    // Puissance mécanique des deux actionneurs : couple d'essieu x vitesse traverse / caisse [kW].
+    // > 0 : le moteur fournit ; < 0 : il freine (énergie récupérable).
+    const qp = q => (q[b] - q[a]) / ((b - a) * dt);
+    d.puiss.push(c.Tt[i] * (PART_AV * qp(c.q_f) + (1 - PART_AV) * qp(c.q_r)) / 1000);
   }
   if (run.chemin) {
     const { X, Y } = run.chemin;
@@ -381,8 +387,13 @@ const DEF_COURBES = [
   { titre: 'Braquage des roues avant [°]', y: d => d.braq.map(v => v * DEG), consigne: d => d.dv.map(v => v * DEG / I_S) },
   { titre: 'Vitesse de lacet [°/s]', y: d => d.r.map(v => v * DEG), consigne: d => d.r_ref.map(v => v * DEG) },
   { titre: 'Inclinaison [°]', y: d => d.phi.map(v => v * DEG), refs: [{ y: 35 }, { y: -35 }] },
-  { titre: 'Accélération ressentie à la tête [g]', y: d => d.a_tete },
-  { titre: 'LTR, pire essieu [–]', y: d => d.ltr, refs: [{ y: 0.8, couleur: '#c98a0b' }, { y: 1 }], ymin: 0 },
+  // L'accélération ressentie suit presque le couple (Tt = m.h.g.a_ressentie + Ixx.phi'') : elle reste
+  // dans les instruments, et sa place va à la puissance, qui dimensionne le moteur d'inclinaison.
+  { titre: 'Puissance des actionneurs d\'inclinaison [kW]', y: d => d.puiss, refs: [{ y: 0 }] },
+  // Couple total des deux actionneurs (réparti au prorata des charges d'essieu). En quasi statique,
+  // LTR = 2.Tt / (m.g.voie) : cette courbe remplace celle du LTR, qui reste dans les instruments.
+  { titre: 'Couple d\'inclinaison, 2 essieux [N·m]', y: d => d.Tt,
+    refs: [{ y: TT_MAX, couleur: '#c98a0b' }, { y: -TT_MAX, couleur: '#c98a0b' }] },
   { titre: 'Charge de roue mini [N]', y: d => d.fzmin, refs: [{ y: 0 }], ymin: 0 },
 ];
 const courbes = DEF_COURBES.map(def => {
